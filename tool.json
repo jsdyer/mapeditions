@@ -1,16 +1,37 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "mapeditions",
+  "title": "Map Editions",
+  "description": "Compare historical maps of Ontario. Slide between two editions to see how railways, streets and shorelines changed.",
+  "category": "explorers",
+  "tags": [
+    "Ontario",
+    "historical maps",
+    "old maps",
+    "Toronto",
+    "railways",
+    "harbours",
+    "shorelines",
+    "topographic",
+    "NTS",
+    "Hamilton",
+    "Niagara",
+    "Sudbury",
+    "Ottawa",
+    "Waterloo",
+    "OCUL",
+    "map comparison"
+  ],
+  "icon": "map",
+  "url": "/mapeditions/",
+  "source": "https://github.com/jsdyer/mapeditions",
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "mode": "snapshot",
+    "detail": "The Ontario Council of University Libraries indexes historical topographic maps of Ontario published from 1906 to 1977."
+  },
+  "dataset": {
+    "title": "Ontario historical topographic map index, 1906–1977",
+    "section": "sources"
   }
 }

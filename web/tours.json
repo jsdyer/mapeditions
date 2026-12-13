@@ -1,0 +1,152 @@
+[
+  {
+    "title": "Toronto",
+    "story": "Trace the south edge of the city. How does the shoreline at the mouth of the Don River change? Follow the islands west to the airfield.",
+    "a": "HTDP63360K030M11_1909TIFF",
+    "b": "HTDP63360K030M11_1949TIFF",
+    "frames": [
+      [
+        770,
+        77,
+        69,
+        405
+      ],
+      [
+        770,
+        130,
+        90,
+        507
+      ]
+    ],
+    "view": [
+      0.35,
+      0.435,
+      2.05
+    ]
+  },
+  {
+    "title": "Niagara",
+    "story": "Find the canal leading south from Lake Ontario. In the later sheet a new, straighter route runs east of the old one. Follow both toward Welland.",
+    "a": "HTDP63360K030M03_1906TIFF",
+    "b": "HTDP63360K030M03_1942TIFF",
+    "frames": [
+      [
+        800,
+        74,
+        77,
+        659
+      ],
+      [
+        800,
+        70,
+        60,
+        663
+      ]
+    ],
+    "view": [
+      0.58,
+      0.265,
+      2.35
+    ]
+  },
+  {
+    "title": "Ottawa",
+    "story": "Trace the south bank of the Ottawa River from the city toward Lake Deschênes. Where does a street grid replace separate clusters of buildings?",
+    "a": "HTDP63360K031G05_1906TIFF",
+    "b": "HTDP63360K031G05_1948_UTMTIFF",
+    "frames": [
+      [
+        800,
+        77,
+        55,
+        645
+      ],
+      [
+        800,
+        50,
+        50,
+        682
+      ]
+    ],
+    "view": [
+      0.511,
+      0.282,
+      2.1
+    ]
+  },
+  {
+    "title": "Waterloo",
+    "story": "Watch the west edge of Waterloo. Find the new streets with curved ends and compare the shape of the nearby reservoirs.",
+    "a": "HTDP25K040P07h_1969TIFF",
+    "b": "HTDP25K040P07h_1976TIFF",
+    "frames": [
+      [
+        800,
+        103,
+        73,
+        563
+      ],
+      [
+        800,
+        115,
+        86,
+        550
+      ]
+    ],
+    "view": [
+      0.685,
+      0.36,
+      1.82
+    ]
+  },
+  {
+    "title": "Hamilton",
+    "story": "Follow the narrow beach between the harbour and Lake Ontario. Compare docks and rail sidings on the south shore of the bay.",
+    "a": "HTDP63360K030M05_1909TIFF",
+    "b": "HTDP63360K030M05_1938TIFF",
+    "frames": [
+      [
+        800,
+        71,
+        81,
+        658
+      ],
+      [
+        800,
+        69,
+        79,
+        663
+      ]
+    ],
+    "view": [
+      0.343,
+      0.613,
+      2.6
+    ]
+  },
+  {
+    "title": "Sudbury",
+    "story": "Find Ramsey Lake and follow the roads around its western shore. Look for new clusters of buildings on the peninsula. The colour key also changed.",
+    "a": "HTDP25K041I07e_1965TIFF",
+    "b": "HTDP25K041I07e_1977TIFF",
+    "frames": [
+      [
+        800,
+        138,
+        84,
+        520
+      ],
+      [
+        800,
+        128,
+        89,
+        537
+      ]
+    ],
+    "view": [
+      0.326,
+      0.277,
+      1.73
+    ]
+  }
+]
