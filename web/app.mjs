@@ -12,6 +12,15 @@ const asCount=n=>n.toLocaleString('en-CA');
 const choices=['dx','dy','scale'];
 const set=(id,text)=>{$(id).textContent=text};
 const stage=$('stage');
+const compact=matchMedia('(max-width:860px)');
+const setFilters = open => $('filter').setAttribute('aria-expanded',String(open));
+$('filter').onclick=()=>setFilters($('filter').getAttribute('aria-expanded')!=='true');
+$('q').addEventListener('input',()=>setFilters(true));
+$('q').addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||!compact.matches||!$('empty').hidden||e.isComposing)return;
+  setFilters(false);
+  $('viewer').focus();
+});
 let current,serial=0,ready=false,active=null;
 const toHash=(a,b)=>new URLSearchParams({a,b}).toString();
 
@@ -31,6 +40,9 @@ function paint(){
   const single=a.id===b.id;
   const fraction=single?100:split;
   $('edge').hidden=single||!ready;
+  document.querySelector('.drag-tip').hidden=single||!ready||split!==50;
+  const zoom=Number(z.toFixed(2))+'×';
+  if($('zoom-level').textContent!==zoom)set('zoom-level',zoom);
   $('edge').style.left=fraction+'%';
   $('left').style.clipPath='inset(0 '+(100-fraction)+'% 0 0)';
   $('right').style.clipPath='inset(0 0 0 '+fraction+'%)';
@@ -81,8 +93,8 @@ function init(index,tours){
     b.onclick=()=>{
       clearSearch();
       open(toHash(t.a,t.b));
-      // Keep the other tours reachable while bringing the divider into view.
-      if(matchMedia('(max-width:760px)').matches)$('tours').scrollIntoView({block:'start'});
+      setFilters(false);
+      if(compact.matches)$('viewer').scrollIntoView({block:'start'});
     };
     $('tours').append(b);
   }
@@ -148,7 +160,7 @@ function init(index,tours){
     for(const r of ordered){
       const link=document.createElement('a');
       link.href=remote(r);link.target='_blank';link.rel='noopener noreferrer';
-      link.textContent=r.name+' · '+r.sheet+' · 1:'+asCount(r.scale)+' · '+label(r)+' ↗';
+      link.textContent=r.name+' · '+r.sheet+' · 1:'+asCount(r.scale)+' · '+label(r);
       $('links').append(link);
     }
     for(const k of choices)$(k).value=current[k]*1000;
@@ -178,7 +190,7 @@ function init(index,tours){
         paint();
       }).catch(()=>{
         if(rev!==serial)return;
-        set('message','The scan could not open. Try its original link below or choose a guided place above.');
+        set('message','The scan could not open. Try its original link below or choose a guided comparison.');
         set('load','Retry');$('load').hidden=false;
       });
     }

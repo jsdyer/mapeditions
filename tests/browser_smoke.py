@@ -27,6 +27,11 @@ with sync_playwright() as pw:
         assert p.locator('#place').inner_text()=='Toronto'
         assert p.evaluate('document.documentElement.scrollWidth<=window.innerWidth')
         p.screenshot(path=screens/f'home-{w}.png')
+        if w == 365:
+            assert not p.is_visible('#options')
+            p.click('#filter')
+            assert p.is_visible('#sheet') and p.is_visible('#scope')
+            p.click('#filter')
         p.locator('#stage').scroll_into_view_if_needed()
         p.screenshot(path=screens/f'viewer-{w}.png')
         p.locator('#split').press('ArrowRight')
@@ -60,9 +65,14 @@ with sync_playwright() as pw:
         p.wait_for_selector('#right img')
         assert p.url==a
         p.fill('#q','Barrie')
+        assert p.is_visible('#sheet')
         assert p.locator('#place').inner_text()=='Barrie'
         assert p.locator('#load').is_visible()
         assert p.locator('#links a').count()==2
+        if w == 365:
+            p.locator('#q').press('Enter')
+            assert not p.is_visible('#options')
+            assert p.locator('#viewer').evaluate('el => el === document.activeElement')
         p.fill('#q','missing example <>')
         assert p.locator('#empty').is_visible()
         p.click('#clear')

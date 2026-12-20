@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-CA" data-theme="forest">
+<html lang="en-CA" data-theme="atlas">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,43 +7,71 @@
   <title>Compare historical Ontario maps by place and year · CoolCode</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./app.mjs?v=atlas2"></script>
+  <script type="module" src="./app.mjs?v=atlas3"></script>
   {{VISIT_COUNTER}}
 </head>
 <body data-tool-id="{{TOOL_ID}}">
 <a class="skip" href="#main">Skip to map</a>
 <header class="masthead">
   <div class="wrap">
-    <a class="brand" href="https://coolcode.ca/">CoolCode<span>.ca</span></a>
+    <div class="wordmark">
+      <h1>
+        <svg aria-hidden="true" viewBox="-32 -32 64 64" width="51" height="51">
+          <circle r="23" stroke="currentColor" stroke-width="1.2" fill="none"/>
+          <circle r="19" stroke="currentColor" stroke-width="3" stroke-dasharray="1 3.97" fill="none"/>
+          <path fill="currentColor" d="M0 30 -5 5 -30 0 -5 -5 0 -30 5 -5 30 0 5 5Z"/>
+          <path fill="#faf6eb" d="M-30 0 -5 5 0 0 5 5 0 30V0L30 0 5 -5 0 0V-30L-5 -5 0 0Z"/>
+          <path fill="#c83e20" d="M0 -31 5 0 0 -4 -5 0Z"/>
+          <circle r="3.8" fill="#c83e20" stroke="#faf6eb" stroke-width="1.3"/>
+        </svg>
+        {{TITLE}}
+      </h1>
+      <p>Ontario · <span id="period">1906–1977</span></p>
+    </div>
     <nav aria-label="Map tools">
       <a href="#q">Find a sheet</a>
       <a href="#viewer">Compare</a>
       <a href="#originals">Original scans</a>
+      <a href="#sources">Map sources</a>
     </nav>
-    <a href="#sources">Map sources</a>
+    <a class="brand" href="https://coolcode.ca/">CoolCode<span>.ca</span></a>
   </div>
 </header>
-<main id="main" tabindex="-1">
-  <div class="banner">
-    <div class="wrap intro">
-      <div>
-        <p class="kicker">Ontario · Historical maps · <span id="period">1906–1977</span></p>
-        <h1>{{TITLE}}</h1>
-        <p class="deck">Drag the divider to see how Ontario’s streets, railways and shorelines changed.</p>
-      </div>
-      <section class="lookup" aria-label="Find a map" hidden>
-        <label>Title, sheet or year<input type="search" id="q" placeholder="Barrie or 030M11" maxlength="80"></label>
-        <label>Coverage<select id="scope"><option value="all">All sheets</option><option value="pairs">Multiple years</option><option value="25000">1:25,000</option><option value="63360">1:63,360</option></select></label>
-        <label><span id="results" aria-live="polite">Map sheet</span><select id="sheet"></select></label>
-        <button id="clear">Clear search</button>
-      </section>
-    </div>
-  </div>
-  <div class="wrap">
+<main id="main" class="wrap" tabindex="-1">
   <noscript>Enable JavaScript for the map viewer. The source collection below works independently.</noscript>
   <div id="app" hidden>
-    <div id="empty" role="status" hidden>No matching sheets. Shorten your search or clear the filters. The previous map stays open.</div>
-    <div class="choices" id="tours" role="group" aria-label="Guided comparisons"><b>Guided maps</b></div>
+    <div class="atlas">
+      <section class="lookup" aria-label="Find a map" hidden>
+        <div class="section-title"><h2>Sheet index</h2><button id="clear">Clear search</button></div>
+        <div class="query-line">
+          <label class="search">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke-width="2" stroke="currentColor"><circle cx="10" cy="10" r="7"/><path d="M15 15 22 22"/></svg>
+            <input type="search" id="q" aria-label="Title, sheet or year" placeholder="Title, sheet or year" maxlength="80">
+          </label>
+          <button id="filter" type="button" aria-expanded="false" aria-controls="options">Filters</button>
+        </div>
+        <div id="options">
+          <label>Coverage<select id="scope"><option value="all">All sheets</option><option value="pairs">Multiple years</option><option value="25000">1:25,000</option><option value="63360">1:63,360</option></select></label>
+          <label><span id="results" aria-live="polite">Map sheet</span><select id="sheet"></select></label>
+        </div>
+        <div id="empty" role="status" hidden>No matching sheets. Try a shorter search or clear the filters. The previous map stays open.</div>
+      </section>
+      <div class="choices" id="tours" role="group" aria-label="Guided comparisons">
+        <div class="section-title"><h2>Guided comparisons</h2></div>
+      </div>
+      <div class="note">
+        <h2>
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" stroke="currentColor" fill="none" stroke-width="1.8">
+            <circle cx="12" cy="12" r="8"/><path d="M12 0v7m0 10v7M0 12h7m10 0h7"/><circle cx="12" cy="12" r="1"/>
+          </svg>
+          Look closer
+        </h2>
+        <p id="story"></p>
+        <a id="share" href="#">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="2"><path d="M9 15 15 9M14 14l3-3a5 5 0 1 0-7-7L7 7m3 3-3 3a5 5 0 1 0 7 7l3-3" transform="rotate(90 12 12)"/></svg>
+          Link to this view
+        </a>
+      </div>
     <div id="viewer" tabindex="-1">
     <section class="desk" aria-labelledby="place">
       <div class="ribbon">
@@ -56,25 +84,29 @@
           <span>Expand</span>
         </button>
       </div>
-      <div id="stage" tabindex="0" role="group" aria-label="Drag to pan or use the arrow keys. Plus and minus change magnification.">
+      <div class="map-frame"><div id="stage" tabindex="0" role="group" aria-label="Drag to pan or use the arrow keys. Plus and minus change magnification.">
         <div id="left" class="layer"></div><div id="right" class="layer"></div>
         <div id="edge" hidden aria-hidden="true"><span><svg width="26" height="16" viewBox="0 0 26 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.3"><path d="m9 2-6 6 6 6m8-12 6 6-6 6"/></svg></span></div>
+        <span class="drag-tip" aria-hidden="true">Drag to compare</span>
         <span class="year" id="first"></span><span class="year" id="last"></span>
         <div id="cover"><strong id="message" role="status"></strong><button id="load" hidden>Load original scans</button></div>
       </div>
+      </div>
       <div class="bar">
        <div id="divider"><button id="show-a"></button><input id="split" type="range" min="0" max="100" aria-label="Reveal left edition"><button id="show-b"></button></div>
-       <div class="zoom"><button id="less" aria-label="Zoom out">−</button><button id="more" aria-label="Zoom in">+</button><button id="fit">Full sheet</button><button id="reset">Reset</button></div>
+       <div class="zoom"><button id="less" aria-label="Zoom out">−</button><button id="more" aria-label="Zoom in">+</button><span id="zoom-level" aria-label="Magnification"></span><button id="fit">Full sheet</button><button id="reset">Reset</button></div>
       </div>
     </section>
     </div>
+    </div>
     <dialog id="expanded" aria-label="Expanded map"></dialog>
-    <div class="note"><p id="story"></p><a id="share" href="#">Link to this view</a></div>
+    <div class="annotations">
     <p id="help">Move the divider or use the slider. Drag the map or press an arrow key to pan. Use + and − to zoom.</p>
     <details id="adjust"><summary>Align a landmark</summary>
       <p>Centre a known crossing on the left. Move the right sheet until the same crossing meets it. Margins, survey areas and projections can differ. Treat the comparison as approximate.</p>
       <div class="offset"><label>Right sheet east / west<input type="range" min="-600" max="600" id="dx"></label><label>South / north<input type="range" min="-600" max="600" id="dy"></label><label>Right sheet size<input type="range" min="500" max="2000" id="scale"></label><button id="undo">Undo alignment</button></div>
     </details>
+    </div>
     <section id="originals" tabindex="-1" class="originals" aria-labelledby="scan-title"><h2 id="scan-title">Original sheets</h2><p>Follow a link to open a large JPEG at Scholars Portal. Check the margins for the publisher, survey dates and legend.</p><div id="links"></div></section>
   </div>
   <p id="loading" role="status">Opening the map index…</p>
@@ -87,8 +119,7 @@
     <p>Guided comparisons use reduced scans with approximate alignment. Other editions show the original page with its margins. Use the alignment controls for local comparisons. These maps are unsuitable for navigation or boundary measurements.</p>
     <p><b>Privacy.</b> Search terms stay in this tab. Guided samples load from CoolCode. Loading a full scan requests the selected map identifier from Scholars Portal. Shared links include the map choices and view settings.</p>
   </section>
-  </div>
 </main>
-<footer class="wrap"><a href="{{SOURCE_URL}}">Source &amp; instructions ↗</a>{{ISSUE_LINK}}</footer>
+<footer class="wrap"><a href="{{SOURCE_URL}}">Source &amp; instructions</a>{{ISSUE_LINK}}</footer>
 </body>
 </html>
