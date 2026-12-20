@@ -62,15 +62,28 @@ function init(index,tours){
   const sheets=groups(index.records);
   const previews=new Set(tours.flatMap(t=>[t.a,t.b]));
   const dates=index.records.map(r=>+r.year.slice(0,4));
+  set('period',Math.min(...dates)+'–'+Math.max(...dates));
+  document.querySelector('.lookup').hidden=false;
   set('stats',asCount(dates.length)+' scans · '+sheets.length+' sheet groups · '+sheets.filter(s=>s.multi).length+
      ' with multiple years · '+Math.min(...dates)+'–'+Math.max(...dates)+' · Catalogue captured '+index.checked+'.');
   $('app').hidden=false;
   $('loading').hidden=true;
   for(const t of tours){
     const b=document.createElement('button');
-    b.textContent=t.title;
+    const years=document.createElement('small');
+    const scans=sheets.find(s=>s.records.some(r=>r.id===t.a))?.records;
+    const labels=[t.a,t.b].map(id=>scans?.find(r=>r.id===id)?.year);
+    years.textContent=labels.every(Boolean)?labels.join('–'):'';
+    b.append(t.title,years);
+    b.setAttribute('aria-label',t.title);
+    if(years.textContent)b.setAttribute('aria-description',years.textContent);
     b.dataset.id=t.a;
-    b.onclick=()=>{clearSearch();open(toHash(t.a,t.b));};
+    b.onclick=()=>{
+      clearSearch();
+      open(toHash(t.a,t.b));
+      // Keep the other tours reachable while bringing the divider into view.
+      if(matchMedia('(max-width:760px)').matches)$('tours').scrollIntoView({block:'start'});
+    };
     $('tours').append(b);
   }
 
@@ -197,8 +210,48 @@ function init(index,tours){
     apply({dx:0,dy:0,scale:1});
     for(const k of choices)$(k).value=current[k]*1000;
   };
-  window.addEventListener('hashchange',()=>{clearSearch();open(location.hash)});
-  open(location.hash);
+  // Page navigation and shareable map state both use fragments. Move to
+  // sections without changing the selected sheets, position or alignment.
+  const anchors=['#main','#viewer','#q','#originals','#sources'];
+  function visit(anchor){
+    const target=$(anchor.slice(1));
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:anchor==='#q'?'center':'start'});
+  }
+  for(const anchor of anchors){
+    document.querySelector('a[href="'+anchor+'"]').addEventListener('click',event=>{
+      if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+      event.preventDefault();
+      visit(anchor);
+    });
+  }
+  window.addEventListener('hashchange',()=>{
+    if(anchors.includes(location.hash)){
+      visit(location.hash);updateLink();
+    }else{clearSearch();open(location.hash)}
+  });
+  const firstHash=location.hash;
+  open(firstHash);
+  if(anchors.includes(firstHash))visit(firstHash);
+}
+// Reuse the same map and controls so expanding never fetches another scan.
+const expanded=$('expanded'),expand=$('expand'),desk=document.querySelector('.desk');
+if(typeof expanded.showModal==='function'){
+  expand.hidden=false;
+  expand.onclick=()=>{
+    if(expanded.open){expanded.close();return}
+    expanded.append(desk);
+    expand.querySelector('span').textContent='Close';
+    expanded.showModal();
+    expand.focus({preventScroll:true});
+    paint();
+  };
+  expanded.onclose=()=>{
+    $('viewer').append(desk);
+    expand.querySelector('span').textContent='Expand';
+    expand.focus({preventScroll:true});
+    paint();
+  };
 }
 stage.onpointerdown=e=>{
   if(!ready||active||!e.isPrimary||e.button!==0)return;

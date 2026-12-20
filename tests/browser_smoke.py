@@ -33,6 +33,23 @@ with sync_playwright() as pw:
         assert p.locator('#split').input_value()=='51'
         p.click('#more')
         p.locator('#stage').press('ArrowRight')
+        # Section links and expanding the map keep the selected view.
+        view = p.url
+        p.click('a[href="#sources"]')
+        assert p.url == view and p.locator('#sources').evaluate('el => el === document.activeElement')
+        p.click('a[href="#viewer"]')
+        # The enlarged stage should grow in both dimensions.
+        old_height = p.locator('#stage').bounding_box()['height']
+        p.click('#expand')
+        assert p.locator('#expanded #stage').is_visible()
+        assert p.locator('#stage').bounding_box()['height'] > old_height
+        assert p.url == view and p.locator('#split').input_value() == '51'
+        assert p.evaluate('document.querySelector("#expanded").scrollWidth<=innerWidth')
+        p.locator('#split').press('ArrowLeft')
+        p.keyboard.press('Escape')
+        p.wait_for_selector('#viewer #stage')
+        assert p.locator('#split').input_value() == '50'
+        assert p.locator('#expand').evaluate('el => el === document.activeElement')
         p.click('#fit')
         p.click('#reset')
         p.click('#tours button:text("Niagara")')

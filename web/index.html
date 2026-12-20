@@ -7,32 +7,58 @@
   <title>Compare historical Ontario maps by place and year · CoolCode</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./app.mjs"></script>
+  <script type="module" src="./app.mjs?v=atlas2"></script>
   {{VISIT_COUNTER}}
 </head>
 <body data-tool-id="{{TOOL_ID}}">
 <a class="skip" href="#main">Skip to map</a>
-<header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="#sources">Map sources</a></header>
-<main id="main">
-  <div class="intro"><div><span class="kicker">Canada &nbsp; / &nbsp; Ontario &nbsp; · &nbsp; 1906–1977</span><h1>{{TITLE}}</h1></div>
-  <div><p>{{DESCRIPTION}}</p>{{COMMITMENTS}}</div></div>
+<header class="masthead">
+  <div class="wrap">
+    <a class="brand" href="https://coolcode.ca/">CoolCode<span>.ca</span></a>
+    <nav aria-label="Map tools">
+      <a href="#q">Find a sheet</a>
+      <a href="#viewer">Compare</a>
+      <a href="#originals">Original scans</a>
+    </nav>
+    <a href="#sources">Map sources</a>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+  <div class="banner">
+    <div class="wrap intro">
+      <div>
+        <p class="kicker">Ontario · Historical maps · <span id="period">1906–1977</span></p>
+        <h1>{{TITLE}}</h1>
+        <p class="deck">Drag the divider to see how Ontario’s streets, railways and shorelines changed.</p>
+      </div>
+      <section class="lookup" aria-label="Find a map" hidden>
+        <label>Title, sheet or year<input type="search" id="q" placeholder="Barrie or 030M11" maxlength="80"></label>
+        <label>Coverage<select id="scope"><option value="all">All sheets</option><option value="pairs">Multiple years</option><option value="25000">1:25,000</option><option value="63360">1:63,360</option></select></label>
+        <label><span id="results" aria-live="polite">Map sheet</span><select id="sheet"></select></label>
+        <button id="clear">Clear search</button>
+      </section>
+    </div>
+  </div>
+  <div class="wrap">
   <noscript>Enable JavaScript for the map viewer. The source collection below works independently.</noscript>
-  <div class="choices" id="tours" aria-label="Guided comparisons"><b>Try a place</b></div>
   <div id="app" hidden>
-    <section class="lookup" aria-label="Find a map">
-     <label>Title, sheet or year<input type="search" id="q" placeholder="Try Barrie or 030M11" maxlength="80"></label>
-     <label>Coverage<select id="scope"><option value="all">All sheets</option><option value="pairs">Multiple years</option><option value="25000">1:25,000</option><option value="63360">1:63,360</option></select></label>
-     <label><span id="results" aria-live="polite">Map sheet</span><select id="sheet"></select></label>
-     <button id="clear">Clear search</button>
-    </section>
-    <div id="empty" hidden>No matching sheets. Try a shorter name or remove the scale filter. The previous map stays open.</div>
-    <div class="desk">
-      <div class="ribbon"><div><h2 id="place"></h2><div id="meta"></div></div>
-       <div class="editions"><label>Left<select id="a"></select></label><label id="b-label">Right<select id="b"></select></label></div>
+    <div id="empty" role="status" hidden>No matching sheets. Shorten your search or clear the filters. The previous map stays open.</div>
+    <div class="choices" id="tours" role="group" aria-label="Guided comparisons"><b>Guided maps</b></div>
+    <div id="viewer" tabindex="-1">
+    <section class="desk" aria-labelledby="place">
+      <div class="ribbon">
+        <div class="caption"><h2 id="place"></h2><p id="meta"></p></div>
+        <div class="editions">
+          <label>Left<select id="a"></select></label><label id="b-label">Right<select id="b"></select></label>
+        </div>
+        <button id="expand" aria-haspopup="dialog" hidden>
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" width="17" height="17"><path d="M2 8V2h6m4 0h6v6m0 4v6h-6m-4 0H2v-6"/></svg>
+          <span>Expand</span>
+        </button>
       </div>
       <div id="stage" tabindex="0" role="group" aria-label="Drag to pan or use the arrow keys. Plus and minus change magnification.">
         <div id="left" class="layer"></div><div id="right" class="layer"></div>
-        <div id="edge" hidden><span>↔</span></div>
+        <div id="edge" hidden aria-hidden="true"><span><svg width="26" height="16" viewBox="0 0 26 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.3"><path d="m9 2-6 6 6 6m8-12 6 6-6 6"/></svg></span></div>
         <span class="year" id="first"></span><span class="year" id="last"></span>
         <div id="cover"><strong id="message" role="status"></strong><button id="load" hidden>Load original scans</button></div>
       </div>
@@ -40,25 +66,29 @@
        <div id="divider"><button id="show-a"></button><input id="split" type="range" min="0" max="100" aria-label="Reveal left edition"><button id="show-b"></button></div>
        <div class="zoom"><button id="less" aria-label="Zoom out">−</button><button id="more" aria-label="Zoom in">+</button><button id="fit">Full sheet</button><button id="reset">Reset</button></div>
       </div>
+    </section>
     </div>
+    <dialog id="expanded" aria-label="Expanded map"></dialog>
     <div class="note"><p id="story"></p><a id="share" href="#">Link to this view</a></div>
     <p id="help">Move the divider or use the slider. Drag the map or press an arrow key to pan. Use + and − to zoom.</p>
     <details id="adjust"><summary>Align a landmark</summary>
       <p>Centre a known crossing on the left. Move the right sheet until the same crossing meets it. Margins, survey areas and projections can differ. Treat the comparison as approximate.</p>
       <div class="offset"><label>Right sheet east / west<input type="range" min="-600" max="600" id="dx"></label><label>South / north<input type="range" min="-600" max="600" id="dy"></label><label>Right sheet size<input type="range" min="500" max="2000" id="scale"></label><button id="undo">Undo alignment</button></div>
     </details>
-    <section class="originals" aria-labelledby="scan-title"><h2 id="scan-title">Original sheets</h2><p>Follow a link to open a large JPEG at Scholars Portal. Check the margins for the publisher, survey dates and legend.</p><div id="links"></div></section>
+    <section id="originals" tabindex="-1" class="originals" aria-labelledby="scan-title"><h2 id="scan-title">Original sheets</h2><p>Follow a link to open a large JPEG at Scholars Portal. Check the margins for the publisher, survey dates and legend.</p><div id="links"></div></section>
   </div>
   <p id="loading" role="status">Opening the map index…</p>
+  {{COMMITMENTS}}
   <!-- common-use-links -->
-  <section id="sources">
+  <section id="sources" tabindex="-1">
     <h2>About the maps</h2><p id="stats"></p>
     <p>Public domain maps produced by Canadian government departments and digitized by the Ontario Council of University Libraries (OCUL) Geo Community. <a href="https://ocul.on.ca/topomaps/collection/">Full collection</a> · <a href="https://ocul.on.ca/topomaps/faq/">Credits and reuse</a> · <a href="./catalogue.json">Saved index</a></p>
     <p>Search the printed map title or National Topographic System (NTS) sheet number. Place names have changed and some historical terms are offensive. A publication year can differ from the year a survey took place. Differences in ink, scale and map conventions can look like changes on the ground.</p>
     <p>Guided comparisons use reduced scans with approximate alignment. Other editions show the original page with its margins. Use the alignment controls for local comparisons. These maps are unsuitable for navigation or boundary measurements.</p>
     <p><b>Privacy.</b> Search terms stay in this tab. Guided samples load from CoolCode. Loading a full scan requests the selected map identifier from Scholars Portal. Shared links include the map choices and view settings.</p>
   </section>
+  </div>
 </main>
-<footer><a href="{{SOURCE_URL}}">Source &amp; instructions ↗</a>{{ISSUE_LINK}}</footer>
+<footer class="wrap"><a href="{{SOURCE_URL}}">Source &amp; instructions ↗</a>{{ISSUE_LINK}}</footer>
 </body>
 </html>
